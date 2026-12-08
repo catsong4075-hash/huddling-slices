@@ -203,12 +203,12 @@ function buildSql(recipes) {
   out.push("on conflict (source_id) do update set name = excluded.name, image_url = excluded.image_url, steps = excluded.steps;", "");
 
   out.push(`delete from public.recipe_ingredients where recipe_id in (select id from public.recipes where source_id in (${recipes.map((r) => q(r.sourceId)).join(", ")}));`, "");
-  out.push("insert into public.recipe_ingredients (recipe_id, ingredient_id, amount_text, position)");
-  out.push("select r.id, i.id, v.amount_text, v.position from (values");
+  out.push("insert into public.recipe_ingredients (recipe_id, ingredient_id, amount_text)");
+  out.push("select r.id, i.id, v.amount_text from (values");
   const links = [];
-  for (const r of recipes) r.items.forEach((it, i) => links.push(`  (${q(r.sourceId)}, ${q(it.name)}, ${q(it.amount || null)}, ${i + 1})`));
+  for (const r of recipes) r.items.forEach((it) => links.push(`  (${q(r.sourceId)}, ${q(it.name)}, ${q(it.amount || null)})`));
   out.push(links.join(",\n"));
-  out.push(") as v(source_id, ingredient, amount_text, position)");
+  out.push(") as v(source_id, ingredient, amount_text)");
   out.push("join public.recipes r on r.source_id = v.source_id");
   out.push("join public.ingredients i on i.name = v.ingredient;", "");
 

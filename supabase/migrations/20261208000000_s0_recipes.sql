@@ -1,5 +1,5 @@
--- S0. 레시피 데이터 표 만들기 (한 번만 실행)
--- Supabase 대시보드 > SQL Editor에 통째로 붙여 넣고 Run을 눌러요.
+-- S0. 레시피 데이터 표 만들기
+-- Supabase 대시보드 > SQL Editor에 통째로 붙여 넣고 Run을 눌러요. 여러 번 실행해도 괜찮아요.
 -- 권한(D7): 네 표 모두 RLS를 켜고, 누구나 "읽기"만 할 수 있어요.
 -- 쓰기 정책은 일부러 만들지 않아요. 그래서 쓰기는 SQL Editor(운영자)에서만 돼요.
 
@@ -22,7 +22,6 @@ create table if not exists public.recipe_ingredients (
   recipe_id     bigint not null references public.recipes(id) on delete cascade,
   ingredient_id bigint not null references public.ingredients(id) on delete cascade,
   amount_text   text,                         -- 예: "1큰술", "30g(1/2개)"
-  position      int not null default 0,       -- 레시피에 적힌 순서
   primary key (recipe_id, ingredient_id)
 );
 
