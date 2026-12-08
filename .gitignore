@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# S0 import script output (regenerate with npm run import:recipes)
+/supabase/seed.sql

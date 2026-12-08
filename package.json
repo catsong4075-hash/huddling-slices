@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "import:recipes": "node --env-file-if-exists=.env.local scripts/import-recipes.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
