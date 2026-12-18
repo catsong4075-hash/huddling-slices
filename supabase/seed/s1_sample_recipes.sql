@@ -14,8 +14,8 @@ insert into public.recipes (id, name, minutes, steps, youtube_id, channel_name, 
  ], 'd53hbQ80pkg', '연늘', 'https://www.youtube.com/@yeonneul'),
 (2, '새우 김 파스타', 15, array[
    '파스타 면을 삶고, 면 삶은 물을 조금 남겨 둔다.',
-   '그릇에 조미김을 잘게 부수고 깨와 계란 노른자를 넣는다.',
-   '버터를 두른 팬에 다진 마늘과 새우를 볶는다.',
+   '그릇에 조미김을 잘게 부수고 참기름, 설탕, 깨와 계란 노른자를 넣는다.',
+   '버터를 두른 팬에 다진 마늘과 새우를 볶고 소금, 후추로 간을 해준다.',
    '삶은 면을 김 그릇에 넣고 골고루 버무린다.',
    '볶은 새우를 위에 올린다.'
  ], 'fGQW3ljSR-Q', '배달노노', 'https://www.youtube.com/@Deliverynono'),
@@ -53,6 +53,10 @@ insert into public.recipe_ingredients (recipe_id, name, kind, amount) values
   (2, '버터',       '양념',   null),
   (2, '다진 마늘',  '양념',   null),
   (2, '깨',         '양념',   null),
+  (2, '참기름',     '양념',   null),
+  (2, '설탕',       '양념',   null),
+  (2, '소금',       '양념',   null),
+  (2, '후추',       '양념',   null),
 
   (3, '링귀니 면',  '주재료', '100g'),
   (3, '바질 페스토', '주재료', null),
