@@ -1,0 +1,43 @@
+// Supabase에서 데이터를 읽는 도우미 (서버에서만 사용).
+// 키는 코드에 쓰지 않고 환경변수(.env.local, Vercel 환경변수)에서 읽는다.
+// publishable key는 공개돼도 되는 키라서, 권한은 Supabase RLS가 지킨다 (누구나 읽기만).
+
+export type Ingredient = {
+  name: string;
+  kind: "주재료" | "양념";
+  amount: string | null;
+};
+
+export type Recipe = {
+  id: number;
+  name: string;
+  minutes: number | null;
+  steps: string[];
+  recipe_ingredients: Ingredient[];
+};
+
+function config() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) {
+    throw new Error(
+      "Supabase 환경변수(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)가 없어요."
+    );
+  }
+  return { url, key };
+}
+
+// 번호로 레시피 1개와 재료를 읽는다. 없으면 null.
+export async function getRecipe(id: number): Promise<Recipe | null> {
+  const { url, key } = config();
+  const select = "id,name,minutes,steps,recipe_ingredients(name,kind,amount)";
+  const res = await fetch(
+    `${url}/rest/v1/recipes?id=eq.${id}&select=${encodeURIComponent(select)}&recipe_ingredients.order=id`,
+    { headers: { apikey: key }, cache: "no-store" }
+  );
+  if (!res.ok) {
+    throw new Error(`레시피를 읽지 못했어요 (${res.status}): ${await res.text()}`);
+  }
+  const rows = (await res.json()) as Recipe[];
+  return rows[0] ?? null;
+}
