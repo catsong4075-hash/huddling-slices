@@ -9,7 +9,7 @@ insert into public.recipes (id, name, minutes, steps, youtube_id, channel_name, 
    '스파게티 면을 삶는다.',
    '팬에 양파, 피망, 베이컨을 볶다가 다진 마늘을 넣는다.',
    '삶은 면을 팬으로 옮기고 케첩을 넉넉히 넣어 볶는다.',
-   '간장과 버터를 넣고 고루 섞는다.',
+   '굴소스와 버터를 넣고 고루 섞는다.',
    '접시에 담고 계란 프라이와 파마산 치즈 가루를 올린다.'
  ], 'd53hbQ80pkg', '연늘', 'https://www.youtube.com/@yeonneul'),
 (2, '새우 김 파스타', 15, array[
@@ -42,7 +42,7 @@ insert into public.recipe_ingredients (recipe_id, name, kind, amount) values
   (1, '계란',       '주재료', '1개'),
   (1, '다진 마늘',  '양념',   null),
   (1, '케첩',       '양념',   null),
-  (1, '간장',       '양념',   null),
+  (1, '굴소스',     '양념',   null),
   (1, '버터',       '양념',   null),
   (1, '파마산 치즈 가루', '양념', null),
 
