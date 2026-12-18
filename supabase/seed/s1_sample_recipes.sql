@@ -1,69 +1,60 @@
--- S1 예시 레시피 3개 (AI가 만든 초안, 수연이 확인 후 넣기)
--- 확인할 것: 주재료 5가지 이하(양념은 안 셈, D7), 단계 5단계 이하 (지킬 것 2)
--- 적용: 마이그레이션(20261218000000_s1_recipes.sql)을 먼저 Run 한 뒤, 이 파일을 SQL Editor에서 Run.
--- 빈 표에 처음 넣으면 번호가 1, 2, 3 으로 붙는다. 두 번 Run 하면 같은 레시피가 또 들어가니 한 번만.
+-- S1 예시 레시피 3개: 유튜브 파스타 쇼츠를 보고 우리 말로 정리 (2026-12-19)
+-- 영상 설명란에 레시피가 없어서, 영상 화면 자막을 보고 정리했다. 양은 영상에 나온 것만 적었다.
+-- 수연이 영상과 맞는지 확인할 것: 주재료 5가지 이하(양념은 안 셈, D7), 단계 5단계 이하 (지킬 것 2)
+-- 적용: 마이그레이션 2개를 먼저 Run 한 뒤, 이 파일을 SQL Editor에서 Run.
+-- 여러 번 Run 해도 1·2·3번 레시피를 이 내용으로 덮어쓸 뿐, 늘어나지 않는다.
 
--- 1) 계란볶음밥
-with r as (
-  insert into public.recipes (name, minutes, steps) values (
-    '계란볶음밥', 10, array[
-      '대파를 잘게 썬다.',
-      '팬에 식용유를 두르고 대파를 30초 볶는다.',
-      '계란을 넣고 휘저어 스크램블을 만든다.',
-      '밥을 넣고 간장을 팬 가장자리에 둘러 2분 볶는다.',
-      '소금으로 간을 맞추고 그릇에 담는다.'
-    ]
-  ) returning id
-)
-insert into public.recipe_ingredients (recipe_id, name, kind, amount)
-select r.id, v.name, v.kind, v.amount from r, (values
-  ('밥',   '주재료', '1공기'),
-  ('계란', '주재료', '2개'),
-  ('대파', '주재료', '1/3대'),
-  ('간장', '양념',   '1큰술'),
-  ('식용유', '양념', '1큰술'),
-  ('소금', '양념',   '약간')
-) as v(name, kind, amount);
+insert into public.recipes (id, name, minutes, steps, youtube_id, channel_name, channel_url) values
+(1, '나폴리탄 스파게티', 20, array[
+   '스파게티 면을 삶는다.',
+   '팬에 양파, 피망, 베이컨을 볶다가 다진 마늘을 넣는다.',
+   '삶은 면을 팬으로 옮기고 케첩을 넉넉히 넣어 볶는다.',
+   '간장과 버터를 넣고 고루 섞는다.',
+   '접시에 담고 계란 프라이와 파마산 치즈 가루를 올린다.'
+ ], 'd53hbQ80pkg', '연늘', 'https://www.youtube.com/@yeonneul'),
+(2, '새우 김 파스타', 15, array[
+   '파스타 면을 삶고, 면 삶은 물을 조금 남겨 둔다.',
+   '그릇에 조미김을 잘게 부수고 깨와 계란 노른자를 넣는다.',
+   '버터를 두른 팬에 다진 마늘과 새우를 볶는다.',
+   '삶은 면을 김 그릇에 넣고 골고루 버무린다.',
+   '볶은 새우를 위에 올린다.'
+ ], 'fGQW3ljSR-Q', '배달노노', 'https://www.youtube.com/@Deliverynono'),
+(3, '초간단 바질페스토 파스타', 15, array[
+   '팬에 기름을 두르고 다진 마늘을 약불에 볶는다.',
+   '물을 붓고 링귀니 면을 넣어 10분 익힌다.',
+   '면의 전분으로 국물이 꾸덕해지면 불을 끄고 잠깐 식힌다.',
+   '바질 페스토를 넣고 고루 섞는다. 싱거우면 반 스푼 더 넣는다.'
+ ], 're5b0fHcUBU', '고운', 'https://www.youtube.com/@gowooon')
+on conflict (id) do update set
+  name = excluded.name, minutes = excluded.minutes, steps = excluded.steps,
+  youtube_id = excluded.youtube_id, channel_name = excluded.channel_name, channel_url = excluded.channel_url;
 
--- 2) 참치마요덮밥
-with r as (
-  insert into public.recipes (name, minutes, steps) values (
-    '참치마요덮밥', 10, array[
-      '참치캔의 기름을 빼고 그릇에 담는다.',
-      '참치에 마요네즈와 간장, 설탕을 넣고 섞는다.',
-      '밥 위에 참치마요를 올린다.',
-      '김을 잘게 부숴 위에 뿌린다.'
-    ]
-  ) returning id
-)
-insert into public.recipe_ingredients (recipe_id, name, kind, amount)
-select r.id, v.name, v.kind, v.amount from r, (values
-  ('밥',     '주재료', '1공기'),
-  ('참치캔', '주재료', '1캔(100g)'),
-  ('김',     '주재료', '1장'),
-  ('마요네즈', '양념', '2큰술'),
-  ('간장',   '양념',   '1/2큰술'),
-  ('설탕',   '양념',   '약간')
-) as v(name, kind, amount);
+-- 번호를 직접 넣었으니, 다음에 대시보드에서 넣는 레시피는 4번부터 붙게 맞춘다
+select setval(pg_get_serial_sequence('public.recipes', 'id'), greatest((select max(id) from public.recipes), 3));
 
--- 3) 김치볶음밥
-with r as (
-  insert into public.recipes (name, minutes, steps) values (
-    '김치볶음밥', 15, array[
-      '김치를 가위로 잘게 자른다.',
-      '팬에 식용유를 두르고 김치와 설탕을 넣어 3분 볶는다.',
-      '밥을 넣고 김치와 고루 섞일 때까지 볶는다.',
-      '불을 끄고 참기름을 두른다.',
-      '다른 팬에 계란 프라이를 해서 위에 올린다.'
-    ]
-  ) returning id
-)
-insert into public.recipe_ingredients (recipe_id, name, kind, amount)
-select r.id, v.name, v.kind, v.amount from r, (values
-  ('밥',   '주재료', '1공기'),
-  ('김치', '주재료', '1컵'),
-  ('계란', '주재료', '1개'),
-  ('식용유', '양념', '1큰술'),
-  ('설탕', '양념',   '1/2작은술'),
-  ('참기름', '양념', '1작은술')
-) as v(name, kind, amount);
+delete from public.recipe_ingredients where recipe_id in (1, 2, 3);
+
+insert into public.recipe_ingredients (recipe_id, name, kind, amount) values
+  (1, '스파게티 면', '주재료', null),
+  (1, '양파',       '주재료', null),
+  (1, '피망',       '주재료', null),
+  (1, '베이컨',     '주재료', null),
+  (1, '계란',       '주재료', '1개'),
+  (1, '다진 마늘',  '양념',   null),
+  (1, '케첩',       '양념',   null),
+  (1, '간장',       '양념',   null),
+  (1, '버터',       '양념',   null),
+  (1, '파마산 치즈 가루', '양념', null),
+
+  (2, '파스타 면',  '주재료', null),
+  (2, '새우',       '주재료', null),
+  (2, '조미김',     '주재료', null),
+  (2, '계란 노른자', '주재료', '1개'),
+  (2, '버터',       '양념',   null),
+  (2, '다진 마늘',  '양념',   null),
+  (2, '깨',         '양념',   null),
+
+  (3, '링귀니 면',  '주재료', '100g'),
+  (3, '바질 페스토', '주재료', null),
+  (3, '다진 마늘',  '양념',   '1스푼'),
+  (3, '식용유',     '양념',   null);

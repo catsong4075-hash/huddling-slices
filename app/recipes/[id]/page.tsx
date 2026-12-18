@@ -35,6 +35,43 @@ async function RecipeContent({ id }: { id: string }) {
         )}
       </header>
 
+      {recipe.youtube_id && (
+        <section>
+          {/* 유튜브 공식 퍼가기 플레이어 (쿠키 적게 쓰는 주소). 영상은 유튜브에서 재생된다. */}
+          <div className="mx-auto aspect-[9/16] w-full max-w-xs overflow-hidden rounded-lg bg-black">
+            <iframe
+              className="h-full w-full"
+              src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(recipe.youtube_id)}`}
+              title={`${recipe.name} 영상`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            영상 출처:{" "}
+            <a
+              className="underline"
+              href={recipe.channel_url ?? `https://www.youtube.com/shorts/${recipe.youtube_id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {recipe.channel_name ?? "유튜브"}
+            </a>
+            {" · "}
+            <a
+              className="underline"
+              href={`https://www.youtube.com/shorts/${recipe.youtube_id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              원본 보기
+            </a>
+          </p>
+          <p className="mt-1 text-center text-xs text-gray-500">아래 레시피는 영상을 보고 정리한 내용이에요.</p>
+        </section>
+      )}
+
       <IngredientList title="주재료" items={main} />
       <IngredientList title="양념" items={sauce} />
 

@@ -13,6 +13,9 @@ export type Recipe = {
   name: string;
   minutes: number | null;
   steps: string[];
+  youtube_id: string | null;
+  channel_name: string | null;
+  channel_url: string | null;
   recipe_ingredients: Ingredient[];
 };
 
@@ -30,7 +33,7 @@ function config() {
 // 번호로 레시피 1개와 재료를 읽는다. 없으면 null.
 export async function getRecipe(id: number): Promise<Recipe | null> {
   const { url, key } = config();
-  const select = "id,name,minutes,steps,recipe_ingredients(name,kind,amount)";
+  const select = "id,name,minutes,steps,youtube_id,channel_name,channel_url,recipe_ingredients(name,kind,amount)";
   const res = await fetch(
     `${url}/rest/v1/recipes?id=eq.${id}&select=${encodeURIComponent(select)}&recipe_ingredients.order=id`,
     { headers: { apikey: key }, cache: "no-store" }
