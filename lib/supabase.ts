@@ -44,3 +44,19 @@ export async function getRecipe(id: number): Promise<Recipe | null> {
   const rows = (await res.json()) as Recipe[];
   return rows[0] ?? null;
 }
+
+// 첫 화면 버튼용: 주재료 이름을 중복 없이 모은다 (양념은 버튼에 안 나옴, D3).
+// 레시피가 하나도 없으면 빈 목록.
+export async function getMainIngredientNames(): Promise<string[]> {
+  const { url, key } = config();
+  const res = await fetch(
+    `${url}/rest/v1/recipe_ingredients?kind=eq.${encodeURIComponent("주재료")}&select=name`,
+    { headers: { apikey: key }, cache: "no-store" }
+  );
+  if (!res.ok) {
+    throw new Error(`재료를 읽지 못했어요 (${res.status}): ${await res.text()}`);
+  }
+  const rows = (await res.json()) as { name: string }[];
+  const names = new Set(rows.map((r) => r.name.trim()).filter(Boolean));
+  return [...names].sort((a, b) => a.localeCompare(b, "ko"));
+}
