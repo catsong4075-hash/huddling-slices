@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getRecipe, type Ingredient } from "@/lib/supabase";
+import OpenLogger from "./open-logger";
 
 // 레시피 화면: /recipes/[id]
 // 상태 2가지: 레시피 있음 / 없는 번호 ("레시피를 찾을 수 없어요")
@@ -28,6 +29,7 @@ async function RecipeContent({ id }: { id: string }) {
 
   return (
     <article className="space-y-6">
+      <OpenLogger recipeId={recipe.id} />
       <header>
         <h1 className="text-2xl font-bold">{recipe.name}</h1>
         {recipe.minutes != null && (
