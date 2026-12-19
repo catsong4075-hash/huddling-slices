@@ -42,6 +42,9 @@ export async function getRecipe(id: number): Promise<Recipe | null> {
   return rows[0] ?? null;
 }
 
+// 첫 화면 버튼에서 뺄 재료: 모든 파스타 레시피에 들어가서 고르는 의미가 없다 (2026-12-19, 수연 요청).
+const HIDDEN_BUTTONS = new Set(["파스타 면"]);
+
 // 첫 화면 버튼용: 주재료 이름을 중복 없이 모은다 (양념은 버튼에 안 나옴, D3).
 // 레시피가 하나도 없으면 빈 목록.
 export async function getMainIngredientNames(): Promise<string[]> {
@@ -54,6 +57,8 @@ export async function getMainIngredientNames(): Promise<string[]> {
     throw new Error(`재료를 읽지 못했어요 (${res.status}): ${await res.text()}`);
   }
   const rows = (await res.json()) as { name: string }[];
-  const names = new Set(rows.map((r) => r.name.trim()).filter(Boolean));
+  const names = new Set(
+    rows.map((r) => r.name.trim()).filter((n) => n && !HIDDEN_BUTTONS.has(n))
+  );
   return [...names].sort((a, b) => a.localeCompare(b, "ko"));
 }
